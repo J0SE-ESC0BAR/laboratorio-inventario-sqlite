@@ -36,7 +36,7 @@ Antes de eliminar se muestra un diálogo de confirmación. Después de guardar, 
 
 ## Requisitos para ejecutar el proyecto
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) en canal estable (versión 3.44.8 o superior; se desarrolló con 3.47.0).
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) en canal estable, versión 3.44.8 (Dart 3.12.2) o superior. Se desarrolló con 3.47.0 y se comprobó también con 3.44.8: `pub get`, `dart analyze`, las pruebas de `flutter test` y la compilación del APK.
 - Android Studio con el SDK de Android y las herramientas de línea de comandos (`cmdline-tools`) instaladas.
 - Un emulador de Android o un teléfono Android con la depuración USB activada.
 - Git.
@@ -68,6 +68,8 @@ flutter test integration_test/database_helper_test.dart -d <id>       # pruebas 
 
 La prueba de integración necesita un dispositivo o emulador Android porque usa SQLite real. Al terminar deja la base vacía.
 
+> **Nota sobre `flutter test` en Windows con Flutter 3.47.0.** En la máquina de desarrollo el proceso `flutter_tester.exe` se cierra de forma intermitente con el código `0xC0000005` (violación de acceso). Entonces `flutter test` termina con errores «did not complete» o «Connection closed before test suite loaded» y ninguna aserción falla. Ocurrió en 4 de 30 corridas de un proyecto vacío con 20 pruebas triviales y en este proyecto la frecuencia cambió mucho con el momento: de 3 caídas en 8 corridas hasta 9 corridas seguidas en una racha. Con Flutter 3.44.8 no ocurrió en 37 corridas, incluidas las hechas justo después de esa racha. No identifiqué la causa dentro de Flutter. Si ocurre, se repite el comando o se usa Flutter 3.44.8; cuando el proceso no se cae, las 37 pruebas pasan.
+
 ## Estructura de carpetas
 
 ```
@@ -87,10 +89,10 @@ laboratorio-inventario-sqlite/
 │   └── utils/
 │       ├── validators.dart            Validadores de nombre, precio y cantidad
 │       └── mensajes.dart              SnackBar compartido por las pantallas
-├── test/                              Pruebas unitarias y de widgets
+├── test/                              Pruebas unitarias y de widgets (support/ tiene el doble de la base de datos)
 ├── integration_test/                  Pruebas de la base de datos en el emulador
 ├── docs/
-│   ├── matriz_pruebas.md              Matriz de pruebas funcionales P01–P17
+│   ├── matriz_pruebas.md              Matriz de pruebas funcionales P01–P20
 │   └── evidencias/                    Capturas reales y su índice
 ├── pubspec.yaml
 ├── pubspec.lock
@@ -135,9 +137,15 @@ CREATE TABLE productos (
 
 ## Pruebas y evidencias
 
-- **Matriz de pruebas funcionales:** [`docs/matriz_pruebas.md`](docs/matriz_pruebas.md). Contiene las 16 pruebas del enunciado (P01–P16, todas ejecutadas en el emulador) y una prueba adicional (P17).
+- **Matriz de pruebas funcionales:** [`docs/matriz_pruebas.md`](docs/matriz_pruebas.md). Contiene las 16 pruebas del enunciado (P01–P16, todas ejecutadas en el emulador) y cuatro adicionales (P17–P20). P18 y P19 provocan fallos reales de lectura y de escritura de la base de datos para comprobar RF10; P20 es un hallazgo (ver «Limitaciones conocidas»).
 - **Evidencias:** [`docs/evidencias/`](docs/evidencias/). El índice con el código de evidencia (E1–E8), el nombre del estudiante y la fecha está en [`docs/evidencias/README.md`](docs/evidencias/README.md).
-- **Pruebas automáticas:** `flutter test` (22 pruebas) y la prueba de integración de la base de datos (8 pruebas en el emulador). Sus resultados están al final de la matriz.
+- **Pruebas automáticas:** `flutter test` (37 pruebas: modelo, validadores, tarjeta y las dos pantallas) y la prueba de integración de la base de datos (8 pruebas en el emulador). Sus resultados están al final de la matriz.
+
+## Limitaciones conocidas
+
+- **Archivo de base de datos corrupto (P20).** Si `inventario.db` deja de ser un archivo SQLite válido, Android lo borra al abrirlo y la aplicación arranca con una base nueva y vacía, sin mostrar ningún error. Es el comportamiento por defecto de Android y no lo cambié: `openDatabase` de `sqflite` no recibe un manejador de corrupción. Los demás fallos de la base (no se puede abrir, no se puede escribir) sí muestran un mensaje de error (P18 y P19).
+- La aplicación solo se probó en Android. No se probó en iOS, Windows ni Web.
+- No hay migraciones de esquema (`onUpgrade`): la base es la versión 1.
 
 ## Conclusiones del estudiante
 
@@ -145,4 +153,5 @@ CREATE TABLE productos (
 - Dejar que SQLite también valide (`NOT NULL` y `CHECK`) sirve como segunda barrera: una prueba de integración confirma que un precio o una cantidad negativos se rechazan aunque se salte la validación del formulario. Las consultas con `whereArgs` hacen que un nombre como `'); DROP TABLE productos;--` se guarde como texto y no se ejecute.
 - La prueba manual encontró un defecto que el código no dejaba ver: con `autovalidateMode` en el `Form`, al escribir el nombre ya aparecían errores en precio y cantidad. Primero lo reproduje con una prueba de widget que fallaba y luego lo corregí en cada campo. Escribir la prueba antes de arreglar fue lo que aseguró que el defecto era real y quedó resuelto.
 - Probar la persistencia exige cerrar de verdad el proceso, no solo salir de la pantalla. Comprobé con `adb` que el proceso desaparecía al deslizar la app en «recientes» y que la lista era idéntica al reabrirla, incluyendo la edición y la eliminación hechas antes.
+- Probar el requisito de errores (RF10) con fallos reales enseñó más que las pruebas con un doble: quitar permisos al archivo produjo el mensaje y el botón «Reintentar» esperados, pero un archivo corrupto no produjo ningún error, porque Android lo borra y crea otro vacío. Eso quedó documentado como limitación en lugar de ocultarlo.
 - Lo más laborioso fue automatizar el emulador: `adb` no escribe tildes (hubo que usar la pulsación larga de la «a» en el teclado para «Lápiz») y las posiciones de los campos cambian cuando aparecen mensajes de error.

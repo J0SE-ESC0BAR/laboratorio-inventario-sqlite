@@ -4,7 +4,7 @@
 - **Fecha de realización:** 2 de diciembre de 2026
 - **Entorno:** emulador Android Studio `Medium_Phone` (Android 12, API 31).
 
-Todas las capturas son imágenes reales de la aplicación en ejecución, tomadas con `adb exec-out screencap`, sin edición. La hora de la barra de estado del emulador aparece en cada una. Las pruebas P01–P17 están descritas en [`../matriz_pruebas.md`](../matriz_pruebas.md).
+Las capturas de la aplicación son imágenes reales en ejecución, tomadas con `adb exec-out screencap`, sin edición, y muestran la hora de la barra de estado del emulador. Las excepciones son `E8_matriz_pruebas.png` (captura del navegador con la matriz en GitHub) y los archivos `.txt` (salida de comandos). Las pruebas P01–P20 están descritas en [`../matriz_pruebas.md`](../matriz_pruebas.md).
 
 | Código | Archivo | Qué muestra | Prueba / requisito |
 |---|---|---|---|
@@ -41,3 +41,6 @@ Todas las capturas son imágenes reales de la aplicación en ejecución, tomadas
 | `P12_descripcion_vacia.png` | P12: descripción vacía y texto «Sin descripción». |
 | `P16_lista_vaciada.png`, `P16_reabierta_vacia.png` | P16: vaciar la lista, cerrar y reabrir. |
 | `P17_doble_toque.png` | P17 (adicional): doble toque en Guardar. |
+| `P18_error_lectura.png`, `P18_reintentar_recupera.png` | P18 (adicional, RF10): la base no se puede abrir, mensaje de error con «Reintentar», y recuperación al restaurar el archivo. |
+| `P19_error_escritura.png`, `P19_guardar_tras_restaurar.png` | P19 (adicional, RF10): fallo al guardar con el SnackBar de error y formulario intacto, y guardado correcto al restaurar el permiso. |
+| `P20_corrupta_lista_vacia.png`, `P20_logcat_corrupcion.txt` | P20 (adicional, hallazgo): con el archivo corrupto Android lo borra y la app muestra la lista vacía sin error; el `.txt` es el logcat real con la causa. |

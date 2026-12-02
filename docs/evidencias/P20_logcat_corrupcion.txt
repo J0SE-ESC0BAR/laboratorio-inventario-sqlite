@@ -1,0 +1,11 @@
+# P20 - archivo inventario.db corrupto: lo que hizo Android (logcat real del emulador)
+# Estudiante: Jose Alfonso Escobar Mejia - 2 de diciembre de 2026
+# Preparacion: app cerrada; inventario.db (20480 bytes, con 1 producto) copiado a inventario.db.copia;
+#   inventario.db sobrescrito con 61 bytes de texto (no es SQLite). Se abrio la app (pid 23474).
+# Resultado en pantalla: 'No hay productos registrados' (sin mensaje de error).
+# Lineas del logcat con la causa (filtradas por 'DB wipe|deleting the database'):
+12-02 09:01:50.220 E/SQLiteDatabase(23474): DB wipe detected: package=edu.curso.inventario_sqlite reason=corruption file=/data/user/0/edu.curso.inventario_sqlite/databases/inventario.db
+12-02 09:01:50.235 E/DefaultDatabaseErrorHandler(23474): deleting the database file: /data/user/0/edu.curso.inventario_sqlite/databases/inventario.db
+# Archivo despues: inventario.db vuelve a tener cabecera 'SQLite format 3' (base nueva y vacia):
+-rw------- 1 app app 20480 2026-12-02 09:01 inventario.db
+-rw------- 1 app app 20480 2026-12-02 09:01 inventario.db.copia
