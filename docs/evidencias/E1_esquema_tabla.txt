@@ -1,0 +1,35 @@
+Evidencia E1 - Base de datos inventario.db creada automaticamente en el primer arranque
+Estudiante: José Alfonso Escobar Mejía
+Fecha: 2026-12-02 08:13
+Dispositivo: emulador Medium_Phone (Android 12, API 31), paquete edu.curso.inventario_sqlite
+
+$ adb shell run-as edu.curso.inventario_sqlite ls -la databases
+total 44
+drwxrwx--x 2 u0_a156 u0_a156  4096 2026-12-02 08:12 .
+drwx------ 7 u0_a156 u0_a156  4096 2026-12-02 08:12 ..
+-rw------- 1 u0_a156 u0_a156 20480 2026-12-02 08:12 inventario.db
+-rw------- 1 u0_a156 u0_a156     0 2026-12-02 08:12 inventario.db-journal
+
+$ esquema leido de la copia de inventario.db (sqlite_master / PRAGMA table_info)
+-- tabla: android_metadata
+CREATE TABLE android_metadata (locale TEXT)
+
+-- tabla: productos
+CREATE TABLE productos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        descripcion TEXT,
+        precio REAL NOT NULL CHECK (precio >= 0),
+        cantidad INTEGER NOT NULL CHECK (cantidad >= 0)
+      )
+
+-- tabla: sqlite_sequence
+CREATE TABLE sqlite_sequence(name,seq)
+
+PRAGMA table_info(productos):  (cid, name, type, notnull, dflt, pk)
+(0, 'id', 'INTEGER', 0, None, 1)
+(1, 'nombre', 'TEXT', 1, None, 0)
+(2, 'descripcion', 'TEXT', 0, None, 0)
+(3, 'precio', 'REAL', 1, None, 0)
+(4, 'cantidad', 'INTEGER', 1, None, 0)
+Filas en productos: 0
