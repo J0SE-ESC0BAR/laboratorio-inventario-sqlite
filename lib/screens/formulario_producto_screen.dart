@@ -12,7 +12,11 @@ class FormularioProductoScreen extends StatefulWidget {
   /// `null` para registrar un producto nuevo.
   final Producto? producto;
 
-  const FormularioProductoScreen({super.key, this.producto});
+  /// Acceso a datos. Si es `null` se usa [DatabaseHelper.instance]; las
+  /// pruebas inyectan un doble para no depender de SQLite.
+  final DatabaseHelper? baseDatos;
+
+  const FormularioProductoScreen({super.key, this.producto, this.baseDatos});
 
   @override
   State<FormularioProductoScreen> createState() =>
@@ -56,7 +60,7 @@ class _FormularioProductoScreenState extends State<FormularioProductoScreen> {
     if (_guardando || !_formKey.currentState!.validate()) return;
     setState(() => _guardando = true);
 
-    final base = DatabaseHelper.instance;
+    final base = widget.baseDatos ?? DatabaseHelper.instance;
     final datos = (widget.producto ?? const Producto(nombre: '', precio: 0, cantidad: 0))
         .copyWith(
       nombre: _nombreCtrl.text.trim(),

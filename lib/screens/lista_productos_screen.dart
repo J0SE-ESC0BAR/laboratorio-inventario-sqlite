@@ -9,14 +9,18 @@ import 'formulario_producto_screen.dart';
 /// Pantalla principal: lista los productos y permite registrar, editar y
 /// eliminar.
 class ListaProductosScreen extends StatefulWidget {
-  const ListaProductosScreen({super.key});
+  /// Acceso a datos. Si es `null` se usa [DatabaseHelper.instance]; las
+  /// pruebas inyectan un doble para no depender de SQLite.
+  final DatabaseHelper? baseDatos;
+
+  const ListaProductosScreen({super.key, this.baseDatos});
 
   @override
   State<ListaProductosScreen> createState() => _ListaProductosScreenState();
 }
 
 class _ListaProductosScreenState extends State<ListaProductosScreen> {
-  final _baseDatos = DatabaseHelper.instance;
+  DatabaseHelper get _baseDatos => widget.baseDatos ?? DatabaseHelper.instance;
   List<Producto> _productos = [];
   bool _cargando = true;
   String? _error;
@@ -57,7 +61,10 @@ class _ListaProductosScreenState extends State<ListaProductosScreen> {
     final mensaje = await Navigator.push<String>(
       context,
       MaterialPageRoute(
-        builder: (_) => FormularioProductoScreen(producto: producto),
+        builder: (_) => FormularioProductoScreen(
+          producto: producto,
+          baseDatos: widget.baseDatos,
+        ),
       ),
     );
     if (!mounted || mensaje == null) return;
