@@ -24,7 +24,7 @@ Las capturas de la aplicación son imágenes reales en ejecución, tomadas con `
 | E7 | `E7_persistencia_recientes.png` | La app en la pantalla de aplicaciones recientes. | P13 |
 | E7 | `E7_persistencia_cerrada.png` | Pantalla de inicio después de deslizar la app (proceso terminado). | P13 |
 | E7 | `E7_persistencia.png` | La app reabierta con los mismos 5 productos. | P14, P15 |
-| E8 | `E8_matriz_pruebas.png` | La matriz de pruebas renderizada en GitHub. | Sección 10 |
+| E8 | `E8_matriz_pruebas.png` | La matriz de pruebas completa (P01–P20) renderizada en GitHub, en captura de página completa. | Sección 10 |
 
 ## Capturas de pruebas individuales
 
